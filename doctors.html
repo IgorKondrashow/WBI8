@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наши врачи - Айболит</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>Айболит</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="doctors.html" class="active">Врачи</a></li>
+                <li><a href="about.html">О нас</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <h1>Наши специалисты</h1>
+            <p>Выберите врача и запишитесь на прием</p>
+        </section>
+
+        <!-- Блок поиска и фильтрации -->
+        <section class="search-section">
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="doctorSearch" placeholder="Поиск по имени врача или процедуре... (например: кардиолог, УЗИ, Иванов)">
+                    <button id="searchButton" class="search-btn">🔍 Найти</button>
+                </div>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="specialtyFilter">Специальность:</label>
+                        <select id="specialtyFilter">
+                            <option value="all">Все специальности</option>
+                            <option value="Терапевт">Терапевт</option>
+                            <option value="Кардиолог">Кардиолог</option>
+                            <option value="Невролог">Невролог</option>
+                            <option value="Гинеколог">Гинеколог</option>
+                            <option value="Хирург">Хирург</option>
+                            <option value="Дерматолог">Дерматолог</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="priceFilter">Цена приема:</label>
+                        <select id="priceFilter">
+                            <option value="all">Любая цена</option>
+                            <option value="low">До 2500 ₽</option>
+                            <option value="medium">2500 - 2800 ₽</option>
+                            <option value="high">От 2800 ₽</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="experienceFilter">Опыт:</label>
+                        <select id="experienceFilter">
+                            <option value="all">Любой стаж</option>
+                            <option value="junior">До 5 лет</option>
+                            <option value="middle">5 - 10 лет</option>
+                            <option value="senior">Более 10 лет</option>
+                        </select>
+                    </div>
+                    
+                    <button id="clearSearch" class="clear-btn">Сбросить фильтры</button>
+                </div>
+            </div>
+            
+            <div class="popular-searches">
+                <span>Популярные процедуры:</span>
+                <button onclick="searchByProcedure('УЗИ')" class="procedure-link">УЗИ</button>
+                <button onclick="searchByProcedure('ЭКГ')" class="procedure-link">ЭКГ</button>
+                <button onclick="searchByProcedure('Кардиолог')" class="procedure-link">Кардиолог</button>
+                <button onclick="searchByProcedure('Невролог')" class="procedure-link">Невролог</button>
+                <button onclick="searchByProcedure('Терапевт')" class="procedure-link">Терапевт</button>
+            </div>
+            
+            <div id="resultsCount" class="results-count">Найдено врачей: <span id="countDisplay">6</span></div>
+        </section>
+
+        <!-- Контейнер для врачей -->
+        <div id="doctorsContainer" class="doctors-grid">
+            <!-- Врачи будут загружены через JavaScript -->
+            <div class="loading-spinner">Загрузка врачей...</div>
+        </div>
+
+        <!-- Сообщение "ничего не найдено" (скрыто по умолчанию) -->
+        <div id="noResults" class="no-results" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <h3>По вашему запросу ничего не найдено</h3>
+            <p>Попробуйте изменить поисковый запрос или сбросить фильтры</p>
+            <button onclick="clearSearch()" class="btn">Сбросить поиск</button>
+        </div>
+
+        <!-- Форма записи на прием с отправкой на почту -->
+        <section id="appointmentForm" class="appointment-form">
+            <h2>Записаться на прием</h2>
+            
+            <!-- Уведомление об успешной отправке (скрыто по умолчанию) -->
+            <div id="successMessage" class="success-message" style="display: none;">
+                <div class="success-icon">📧</div>
+                <h3>Заявка отправлена!</h3>
+                <p>Мы получили вашу заявку и отправили подтверждение на указанную почту.</p>
+                <div class="email-info">
+                    <span class="email-icon">✉️</span>
+                    <span id="sentToEmail">patient@mail.com</span>
+                </div>
+                <p class="small-text">Наш администратор свяжется с вами в ближайшее время</p>
+            </div>
+            
+            <!-- Форма отправки -->
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="name">Ваше имя:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+7 (999) 123-45-67" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email для подтверждения:</label>
+                    <input type="email" id="email" name="email" placeholder="example@mail.com" required>
+                    <small class="form-hint">На этот email придет подтверждение</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="doctorSelect">Выберите врача:</label>
+                    <select id="doctorSelect" name="doctor">
+                        <option value="Иванов И.И. - Терапевт">Иванов И.И. - Терапевт</option>
+                        <option value="Петрова Е.С. - Кардиолог">Петрова Е.С. - Кардиолог</option>
+                        <option value="Сидоров А.П. - Невролог">Сидоров А.П. - Невролог</option>
+                        <option value="Соколова А.В. - Гинеколог">Соколова А.В. - Гинеколог</option>
+                        <option value="Козлов Д.Н. - Хирург">Козлов Д.Н. - Хирург</option>
+                        <option value="Михайлова Т.И. - Дерматолог">Михайлова Т.И. - Дерматолог</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label for="date">Желаемая дата:</label>
+                        <input type="date" id="date" name="date" required>
+                    </div>
+                    
+                    <div class="form-group half">
+                        <label for="time">Желаемое время:</label>
+                        <select id="time" name="time">
+                            <option>09:00</option>
+                            <option>10:00</option>
+                            <option>11:00</option>
+                            <option>12:00</option>
+                            <option>13:00</option>
+                            <option>14:00</option>
+                            <option>15:00</option>
+                            <option>16:00</option>
+                            <option>17:00</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comment">Дополнительные пожелания:</label>
+                    <textarea id="comment" name="comment" rows="3" placeholder="Укажите дополнительные пожелания..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn">Отправить заявку</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 МедЦентр. Все права защищены.</p>
+    </footer>
+
+    <!-- Модальное окно для подтверждения отправки на почту -->
+    <div id="emailModal" class="modal" style="display: none;">
+        <div class="modal-content email-modal">
+            <span class="close-modal" onclick="closeEmailModal()">&times;</span>
+            <div class="modal-body text-center">
+                <div class="email-sent-animation">
+                    <div class="envelope-icon">✉️</div>
+                    <div class="checkmark-circle">✓</div>
+                </div>
+                <h2>Заявка отправлена!</h2>
+                <p class="modal-message">Ваша заявка успешно отправлена на почту клиники</p>
+                <div class="clinic-email">
+                    <strong>info@medcenter.ru</strong>
+                </div>
+                <div class="modal-details">
+                    <p>Наш администратор получит уведомление и свяжется с вами в ближайшее время для подтверждения записи.</p>
+                    <p class="email-note">✉️ Копия заявки также отправлена на вашу почту</p>
+                </div>
+                <button onclick="closeEmailModal()" class="btn">Хорошо</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающий тост (уведомление) -->
+    <div id="toastNotification" class="toast">
+        <div class="toast-icon">📧</div>
+        <div class="toast-content">
+            <div class="toast-title">Заявка отправлена</div>
+            <div class="toast-message">Письмо доставлено на info@medcenter.ru</div>
+        </div>
+        <button class="toast-close" onclick="hideToast()">×</button>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="search.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Страница загружена, инициализация...');
+            
+            // Устанавливаем минимальную дату (сегодня)
+            const dateInput = document.getElementById('date');
+            if (dateInput) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.min = today;
+            }
+            
+            // Обработка отправки формы
+            const bookingForm = document.getElementById('bookingForm');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Получаем данные формы
+                    const formData = {
+                        name: document.getElementById('name').value,
+                        phone: document.getElementById('phone').value,
+                        email: document.getElementById('email').value,
+                        doctor: document.getElementById('doctorSelect').value,
+                        date: document.getElementById('date').value,
+                        time: document.getElementById('time').value,
+                        comment: document.getElementById('comment').value,
+                        timestamp: new Date().toLocaleString()
+                    };
+                    
+                    console.log('Отправка заявки:', formData);
+                    
+                    // Сохраняем в localStorage
+                    saveToLocalStorage(formData);
+                    
+                    // Отправляем данные на "почту" (в демо-режиме)
+                    sendToEmail(formData);
+                    
+                    // Показываем уведомления
+                    showEmailModal(formData.email);
+                    showToast();
+                    
+                    // Скрываем форму и показываем сообщение об успехе
+                    const form = this;
+                    const successMsg = document.getElementById('successMessage');
+                    
+                    if (successMsg) {
+                        // Обновляем email в сообщении
+                        const emailSpan = document.getElementById('sentToEmail');
+                        if (emailSpan) emailSpan.textContent = formData.email;
+                        
+                        form.style.display = 'none';
+                        successMsg.style.display = 'block';
+                        
+                        // Через 5 секунд возвращаем форму
+                        setTimeout(function() {
+                            form.reset();
+                            form.style.display = 'block';
+                            successMsg.style.display = 'none';
+                            hideToast();
+                        }, 5000);
+                    }
+                });
+            }
+        });
+        
+        // Функция сохранения в localStorage
+        function saveToLocalStorage(data) {
+            let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+            appointments.push({
+                ...data,
+                id: Date.now(),
+                status: 'Новая'
+            });
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+        }
+        
+        // Функция "отправки на почту" (демо-режим)
+        function sendToEmail(data) {
+            // В реальном проекте здесь был бы AJAX-запрос к серверу
+            console.log('📧 Письмо отправлено на почту клиники: info@medcenter.ru');
+            console.log('📧 Копия отправлена пациенту:', data.email);
+            
+            // Создаем объект письма для демонстрации
+            const emailContent = {
+                to: 'info@medcenter.ru',
+                subject: 'Новая запись на прием',
+                body: `
+                    Новая заявка на запись:
+                    
+                    Имя: ${data.name}
+                    Телефон: ${data.phone}
+                    Email: ${data.email}
+                    Врач: ${data.doctor}
+                    Дата: ${data.date}
+                    Время: ${data.time}
+                    Комментарий: ${data.comment || 'Нет'}
+                    
+                    Время отправки: ${data.timestamp}
+                `
+            };
+            
+            console.log('Содержимое письма:', emailContent);
+            
+            // Сохраняем в историю отправленных писем
+            let sentEmails = JSON.parse(localStorage.getItem('sentEmails') || '[]');
+            sentEmails.push({
+                ...emailContent,
+                id: Date.now(),
+                data: data
+            });
+            localStorage.setItem('sentEmails', JSON.stringify(sentEmails));
+        }
+        
+        // Функция показа модального окна
+        function showEmailModal(userEmail) {
+            const modal = document.getElementById('emailModal');
+            if (modal) {
+                modal.style.display = 'flex';
+                
+                // Автоматически скрываем через 3 секунды
+                setTimeout(() => {
+                    closeEmailModal();
+                }, 3000);
+            }
+        }
+        
+        // Функция закрытия модального окна
+        function closeEmailModal() {
+            const modal = document.getElementById('emailModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Функция показа тоста
+        function showToast() {
+            const toast = document.getElementById('toastNotification');
+            if (toast) {
+                toast.classList.add('show');
+                
+                // Автоматически скрываем через 3 секунды
+                setTimeout(() => {
+                    hideToast();
+                }, 3000);
+            }
+        }
+        
+        // Функция скрытия тоста
+        function hideToast() {
+            const toast = document.getElementById('toastNotification');
+            if (toast) {
+                toast.classList.remove('show');
+            }
+        }
+        
+        // Закрытие модального окна при клике вне его
+        window.onclick = function(event) {
+            const modal = document.getElementById('emailModal');
+            if (event.target === modal) {
+                closeEmailModal();
+            }
+        }
+    </script>
+    <script>
+    // Данные врачей (должны быть доступны)
+    const doctorsDatabase = [
+        // ... ваш массив с врачами
+    ];
+
+    // Открыть модальное окно
+    function openModal(doctorId) {
+        const modal = document.getElementById('appointmentModal');
+        const overlay = document.getElementById('modalOverlay');
+        const badge = document.getElementById('selectedDoctorBadge');
+        const form = document.getElementById('modalBookingForm');
+        const success = document.getElementById('modalSuccess');
+        
+        // Если выбран конкретный врач
+        if (doctorId) {
+            const doctor = doctorsDatabase.find(d => d.id === doctorId);
+            if (doctor) {
+                document.getElementById('selectedDoctorName').textContent = doctor.name;
+                document.getElementById('selectedDoctorSpecialty').textContent = doctor.specialty;
+                badge.style.display = 'flex';
+            }
+        } else {
+            badge.style.display = 'none';
+        }
+        
+        // Показываем форму, скрываем успех
+        form.style.display = 'block';
+        success.classList.remove('show');
+        
+        // Показываем модальное окно
+        modal.style.display = 'block';
+        overlay.style.display = 'block';
+        
+        // Блокируем прокрутку страницы
+        document.body.style.overflow = 'hidden';
+        
+        // Устанавливаем минимальную дату (сегодня)
+        const dateInput = document.getElementById('modalDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+    }
+    
+    // Закрыть модальное окно
+    function closeModal() {
+        const modal = document.getElementById('appointmentModal');
+        const overlay = document.getElementById('modalOverlay');
+        const form = document.getElementById('modalBookingForm');
+        const success = document.getElementById('modalSuccess');
+        
+        modal.style.display = 'none';
+        overlay.style.display = 'none';
+        
+        // Возвращаем прокрутку
+        document.body.style.overflow = 'auto';
+        
+        // Сбрасываем форму
+        form.reset();
+        success.classList.remove('show');
+        form.style.display = 'block';
+    }
+    
+    // Обработка отправки формы
+    document.getElementById('modalBookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Собираем данные
+        const formData = {
+            name: document.getElementById('modalName').value,
+            phone: document.getElementById('modalPhone').value,
+            email: document.getElementById('modalEmail').value,
+            doctor: document.getElementById('selectedDoctorName')?.textContent || 'Не выбран',
+            date: document.getElementById('modalDate').value,
+            time: document.getElementById('modalTime').value,
+            comment: document.getElementById('modalComment').value,
+            timestamp: new Date().toLocaleString()
+        };
+        
+        console.log('Отправка заявки:', formData);
+        
+        // Сохраняем в localStorage
+        let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+        appointments.push(formData);
+        localStorage.setItem('appointments', JSON.stringify(appointments));
+        
+        // Показываем успешное сообщение
+        document.getElementById('sentToEmailDisplay').textContent = formData.email;
+        document.getElementById('modalBookingForm').style.display = 'none';
+        document.getElementById('modalSuccess').classList.add('show');
+        
+        // Автоматически закрываем через 3 секунды
+        setTimeout(() => {
+            closeModal();
+        }, 3000);
+    });
+    
+    // Закрытие по клику на overlay
+    document.getElementById('modalOverlay').addEventListener('click', closeModal);
+    
+    // Закрытие по Escape
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+    
+    // Обновляем функцию openAppointmentForm в search.js
+    window.openAppointmentForm = function(doctorId) {
+        openModal(doctorId);
+    };
+</script>
+    <!-- Затемнение фона -->
+<div class="modal-overlay" id="modalOverlay"></div>
+
+<!-- Всплывающее окно записи -->
+<div class="modal" id="appointmentModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        
+        <!-- Заголовок -->
+        <div class="modal-header">
+            <h2>Запись на прием</h2>
+            <p>Заполните форму и мы свяжемся с вами</p>
+        </div>
+        
+        <!-- Бейдж выбранного врача -->
+        <div class="doctor-badge" id="selectedDoctorBadge" style="display: none;">
+            <div class="doctor-badge-icon">👨‍⚕️</div>
+            <div class="doctor-badge-info">
+                <h4 id="selectedDoctorName">Иванов И.И.</h4>
+                <p id="selectedDoctorSpecialty">Терапевт</p>
+            </div>
+        </div>
+        
+        <!-- Форма записи -->
+        <form id="modalBookingForm" class="modal-form">
+            <div class="form-group">
+                <label><i>👤</i> Ваше имя</label>
+                <input type="text" id="modalName" placeholder="Иван Петров" required>
+            </div>
+            
+            <div class="form-group">
+                <label><i>📞</i> Телефон</label>
+                <input type="tel" id="modalPhone" placeholder="+7 (999) 123-45-67" required>
+            </div>
+            
+            <div class="form-group">
+                <label><i>✉️</i> Email</label>
+                <input type="email" id="modalEmail" placeholder="ivan@mail.ru" required>
+            </div>
+            
+            <div class="row">
+                <div class="form-group">
+                    <label><i>📅</i> Дата</label>
+                    <input type="date" id="modalDate" required>
+                </div>
+                
+                <div class="form-group">
+                    <label><i>⏰</i> Время</label>
+                    <select id="modalTime">
+                        <option>09:00</option>
+                        <option>10:00</option>
+                        <option>11:00</option>
+                        <option>12:00</option>
+                        <option>13:00</option>
+                        <option>14:00</option>
+                        <option>15:00</option>
+                        <option>16:00</option>
+                        <option>17:00</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i>💬</i> Комментарий (необязательно)</label>
+                <textarea id="modalComment" rows="2" placeholder="Укажите дополнительные пожелания..."></textarea>
+            </div>
+            
+            <button type="submit" class="modal-submit-btn">📨 Отправить заявку</button>
+        </form>
+        
+        <!-- Успешное сообщение -->
+        <div class="modal-success" id="modalSuccess">
+            <div class="success-checkmark">✓</div>
+            <h3>Заявка отправлена!</h3>
+            <p>Спасибо за доверие!</p>
+            <p>Мы отправили подтверждение на вашу почту:</p>
+            <div class="email-info" id="sentToEmailDisplay">ivan@mail.ru</div>
+            <p class="small-text">Наш администратор свяжется с вами в ближайшее время</p>
+            <button onclick="closeModal()" class="modal-submit-btn" style="margin-top: 1rem;">Закрыть</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
